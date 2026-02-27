@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AFGE Local 933 — Admin Portal</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --navy: #0a1628;
+  --navy-mid: #112240;
+  --navy-light: #1a3a6e;
+  --gold: #c9a84c;
+  --gold-light: #e8c96a;
+  --white: #ffffff;
+  --gray: #8a9ab5;
+  --text: #e8eaf0;
+  --danger: #e74c3c;
+  --success: #2d6a4f;
+  --border: rgba(201,168,76,0.15);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--navy); color: var(--text); font-family: 'Barlow', sans-serif; font-weight: 300; min-height: 100vh; }
+
+/* ── LOGIN SCREEN ── */
+#loginScreen {
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--navy);
+  position: relative;
+}
+#loginScreen::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(201,168,76,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(201,168,76,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+.login-box {
+  background: var(--navy-mid);
+  border: 1px solid var(--border);
+  padding: 48px 40px;
+  width: 100%; max-width: 420px;
+  position: relative; z-index: 1;
+  border-top: 3px solid var(--gold);
+}
+.login-logo {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 32px;
+}
+.login-emblem {
+  width: 48px; height: 48px; background: var(--gold); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900; font-size: 11px; color: var(--navy);
+  text-align: center; line-height: 1.2; flex-shrink: 0;
+}
+.login-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 18px; color: var(--white); letter-spacing: 1px; text-transform: uppercase; line-height: 1.3; }
+.login-title span { display: block; font-weight: 400; font-size: 11px; color: var(--gold); letter-spacing: 2px; }
+.login-heading { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 24px; letter-spacing: 2px; text-transform: uppercase; color: var(--white); margin-bottom: 8px; }
+.login-sub { font-size: 14px; color: var(--gray); margin-bottom: 32px; }
+label { display: block; font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--gray); margin-bottom: 6px; }
+input, select, textarea {
+  width: 100%; padding: 12px 16px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  color: var(--white);
+  font-family: 'Barlow', sans-serif; font-size: 15px;
+  border-radius: 2px; outline: none;
+  transition: border-color 0.2s;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+input[type="password"] { letter-spacing: 3px; }
+.login-field { margin-bottom: 20px; }
+.btn {
+  display: inline-block; padding: 13px 28px;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 800;
+  font-size: 14px; letter-spacing: 2px; text-transform: uppercase;
+  border: none; cursor: pointer; border-radius: 2px; transition: all 0.2s;
+}
+.btn-gold { background: var(--gold); color: var(--navy); }
+.btn-gold:hover { background: var(--gold-light); }
+.btn-full { width: 100%; }
+.btn-danger { background: rgba(231,76,60,0.15); color: var(--danger); border: 1px solid rgba(231,76,60,0.3); }
+.btn-danger:hover { background: rgba(231,76,60,0.25); }
+.btn-sm { padding: 7px 16px; font-size: 12px; }
+.login-error { color: var(--danger); font-size: 13px; margin-top: 10px; display: none; font-family: 'Barlow Condensed', sans-serif; letter-spacing: 1px; }
+
+/* ── ADMIN LAYOUT ── */
+#adminApp { display: none; min-height: 100vh; flex-direction: column; }
+
+.admin-header {
+  background: var(--navy-mid);
+  border-bottom: 1px solid var(--border);
+  padding: 0 32px;
+  height: 64px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 50;
+}
+.admin-brand { display: flex; align-items: center; gap: 12px; }
+.admin-brand-text { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 16px; color: var(--white); letter-spacing: 1px; text-transform: uppercase; }
+.admin-brand-text span { color: var(--gold); }
+.admin-badge {
+  background: rgba(201,168,76,0.15); color: var(--gold);
+  border: 1px solid rgba(201,168,76,0.3);
+  font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase; padding: 3px 10px; border-radius: 2px;
+}
+.admin-header-right { display: flex; align-items: center; gap: 16px; }
+.logout-btn {
+  background: none; border: 1px solid var(--border); color: var(--gray);
+  font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 600;
+  letter-spacing: 2px; text-transform: uppercase; padding: 7px 16px;
+  cursor: pointer; border-radius: 2px; transition: all 0.2s;
+}
+.logout-btn:hover { border-color: var(--danger); color: var(--danger); }
+
+.admin-nav {
+  display: flex; gap: 0;
+  background: var(--navy);
+  border-bottom: 1px solid var(--border);
+  padding: 0 32px;
+}
+.admin-nav-btn {
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 13px;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--gray); padding: 14px 24px;
+  cursor: pointer; border: none; background: none;
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+  transition: all 0.2s;
+}
+.admin-nav-btn:hover { color: var(--white); }
+.admin-nav-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+.admin-content { padding: 32px; flex: 1; }
+
+/* ── PANELS ── */
+.panel { display: none; }
+.panel.active { display: block; }
+
+.panel-header { margin-bottom: 28px; }
+.panel-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 26px; letter-spacing: 1px; text-transform: uppercase; color: var(--white); margin-bottom: 4px; }
+.panel-sub { font-size: 14px; color: var(--gray); }
+
+/* Stats row */
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
+.stat-card { background: var(--navy-mid); border: 1px solid var(--border); padding: 24px; border-left: 3px solid var(--gold); }
+.stat-card-num { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 40px; color: var(--gold); line-height: 1; }
+.stat-card-label { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--gray); margin-top: 4px; }
+
+/* ── GALLERY UPLOAD PANEL ── */
+.upload-zone {
+  border: 2px dashed rgba(201,168,76,0.3);
+  padding: 48px 32px; text-align: center;
+  margin-bottom: 28px; cursor: pointer;
+  transition: border-color 0.2s, background 0.2s; border-radius: 2px;
+}
+.upload-zone:hover, .upload-zone.drag-over { border-color: var(--gold); background: rgba(201,168,76,0.04); }
+.upload-zone input { display: none; }
+.upload-icon { font-size: 40px; margin-bottom: 12px; }
+.upload-text { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 16px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
+.upload-hint { font-size: 13px; color: var(--gray); }
+
+.category-select-row { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+.category-select-row label { margin: 0; white-space: nowrap; }
+.category-select-row select { max-width: 220px; }
+
+/* Upload queue */
+.upload-queue { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin-bottom: 24px; }
+.queue-item { position: relative; aspect-ratio: 1; overflow: hidden; border: 1px solid var(--border); border-radius: 2px; }
+.queue-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.queue-item .remove-btn {
+  position: absolute; top: 4px; right: 4px;
+  background: rgba(0,0,0,0.7); color: white; border: none;
+  width: 22px; height: 22px; border-radius: 50%; cursor: pointer;
+  font-size: 12px; display: flex; align-items: center; justify-content: center;
+}
+.queue-count { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; }
+
+/* Progress bar */
+.progress-wrap { background: rgba(255,255,255,0.05); border-radius: 2px; height: 6px; margin-bottom: 8px; overflow: hidden; display: none; }
+.progress-bar { height: 100%; background: var(--gold); transition: width 0.3s; width: 0%; }
+.progress-label { font-size: 12px; color: var(--gray); font-family: 'Barlow Condensed', sans-serif; letter-spacing: 1px; }
+
+/* Existing gallery grid */
+.admin-gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; margin-top: 24px; }
+.admin-gallery-item { position: relative; aspect-ratio: 1; overflow: hidden; border: 1px solid var(--border); }
+.admin-gallery-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.admin-gallery-item-overlay {
+  position: absolute; inset: 0;
+  background: rgba(10,22,40,0.7);
+  opacity: 0; transition: opacity 0.2s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.admin-gallery-item:hover .admin-gallery-item-overlay { opacity: 1; }
+.admin-gallery-item .cat-badge {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: rgba(10,22,40,0.85);
+  font-family: 'Barlow Condensed', sans-serif; font-size: 10px; font-weight: 700;
+  letter-spacing: 1px; text-transform: uppercase; color: var(--gold);
+  padding: 4px 8px; text-align: center;
+}
+
+/* ── SUBMISSIONS TABLE ── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+thead tr { background: var(--navy-mid); border-bottom: 2px solid var(--gold); }
+th {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase; color: var(--gold);
+  padding: 12px 16px; text-align: left; white-space: nowrap;
+}
+tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+tbody tr:hover { background: rgba(201,168,76,0.04); }
+td { padding: 14px 16px; font-size: 14px; color: var(--text); vertical-align: top; }
+td.muted { color: var(--gray); font-size: 13px; }
+
+.export-bar { display: flex; justify-content: flex-end; gap: 12px; margin-bottom: 16px; align-items: center; }
+.export-count { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--gray); }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 32px; right: 32px; z-index: 999;
+  background: var(--navy-mid); border: 1px solid var(--border);
+  border-left: 3px solid var(--gold);
+  padding: 14px 20px; font-family: 'Barlow Condensed', sans-serif;
+  font-size: 14px; font-weight: 600; letter-spacing: 1px;
+  color: var(--white); border-radius: 2px;
+  transform: translateY(80px); opacity: 0;
+  transition: all 0.3s; pointer-events: none;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.error { border-left-color: var(--danger); }
+
+/* Responsive */
+@media (max-width: 700px) {
+  .admin-content { padding: 16px; }
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .admin-header { padding: 0 16px; }
+  .admin-nav { padding: 0 8px; overflow-x: auto; }
+  .admin-nav-btn { padding: 14px 14px; font-size: 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── LOGIN ── -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="login-emblem">AFGE<br>933</div>
+      <div class="login-title">Local 933 Admin<span>Detroit VA Medical Center</span></div>
+    </div>
+    <div class="login-heading">Admin Portal</div>
+    <p class="login-sub">Restricted access. Authorized personnel only.</p>
+    <div class="login-field">
+      <label>Password</label>
+      <input type="password" id="passwordInput" placeholder="Enter admin password" onkeydown="if(event.key==='Enter') attemptLogin()"/>
+    </div>
+    <button class="btn btn-gold btn-full" onclick="attemptLogin()">Sign In</button>
+    <div class="login-error" id="loginError">Incorrect password. Please try again.</div>
+  </div>
+</div>
+
+<!-- ── ADMIN APP ── -->
+<div id="adminApp">
+
+  <header class="admin-header">
+    <div class="admin-brand">
+      <div class="admin-brand-text">AFGE <span>Local 933</span></div>
+      <div class="admin-badge">Admin Portal</div>
+    </div>
+    <div class="admin-header-right">
+      <a href="index.html" target="_blank" style="font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--gray);text-decoration:none;">View Site ↗</a>
+      <button class="logout-btn" onclick="logout()">Log Out</button>
+    </div>
+  </header>
+
+  <nav class="admin-nav">
+    <button class="admin-nav-btn active" data-panel="dashboard" onclick="switchPanel('dashboard', this)">Dashboard</button>
+    <button class="admin-nav-btn" data-panel="gallery" onclick="switchPanel('gallery', this)">Gallery</button>
+    <button class="admin-nav-btn" data-panel="submissions" onclick="switchPanel('submissions', this)">Form Submissions</button>
+  </nav>
+
+  <main class="admin-content">
+
+    <!-- DASHBOARD -->
+    <div class="panel active" id="panel-dashboard">
+      <div class="panel-header">
+        <div class="panel-title">Dashboard</div>
+        <div class="panel-sub">Welcome back. Here's a quick overview.</div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-card-num" id="statPhotos">—</div>
+          <div class="stat-card-label">Gallery Photos</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-num" id="statSubmissions">—</div>
+          <div class="stat-card-label">Form Submissions</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-num" id="statNew">—</div>
+          <div class="stat-card-label">New This Month</div>
+        </div>
+      </div>
+      <div style="background:var(--navy-mid);border:1px solid var(--border);padding:24px;border-left:3px solid var(--gold);margin-bottom:16px;">
+        <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:12px;">Quick Actions</div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <button class="btn btn-gold btn-sm" onclick="switchPanel('gallery', document.querySelector('[data-panel=gallery]'))">Upload Photos</button>
+          <button class="btn btn-sm" style="background:rgba(255,255,255,0.05);color:var(--text);border:1px solid var(--border);" onclick="switchPanel('submissions', document.querySelector('[data-panel=submissions]'))">View Submissions</button>
+          <a href="index.html" target="_blank" class="btn btn-sm" style="background:rgba(255,255,255,0.05);color:var(--text);border:1px solid var(--border);text-decoration:none;">Preview Site ↗</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- GALLERY -->
+    <div class="panel" id="panel-gallery">
+      <div class="panel-header">
+        <div class="panel-title">Gallery Manager</div>
+        <div class="panel-sub">Upload photos to the public gallery. Drag a whole folder or select multiple files.</div>
+      </div>
+
+      <div class="category-select-row">
+        <label>Photo Category:</label>
+        <select id="uploadCategory">
+          <option value="holiday">🎄 Holiday Celebrations</option>
+          <option value="events">🤝 Union Events</option>
+          <option value="veterans">🎖️ Veterans Week</option>
+        </select>
+      </div>
+
+      <div class="upload-zone" id="adminUploadZone">
+        <input type="file" id="adminFileInput" multiple accept="image/*"/>
+        <div class="upload-icon">📁</div>
+        <div class="upload-text">Drop photos here or click to browse</div>
+        <div class="upload-hint">JPG · PNG · HEIC · Select multiple or drag a folder</div>
+      </div>
+
+      <div id="queueSection" style="display:none;">
+        <div class="queue-count" id="queueCount">0 photos ready to upload</div>
+        <div class="upload-queue" id="uploadQueue"></div>
+        <div class="progress-wrap" id="progressWrap">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="progress-label" id="progressLabel"></div>
+        <div style="display:flex;gap:12px;margin-top:16px;">
+          <button class="btn btn-gold" id="uploadBtn" onclick="uploadQueue()">Upload All Photos</button>
+          <button class="btn btn-sm" style="background:rgba(255,255,255,0.05);color:var(--gray);border:1px solid var(--border);" onclick="clearQueue()">Clear Queue</button>
+        </div>
+      </div>
+
+      <div style="margin-top:40px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+          <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;letter-spacing:2px;text-transform:uppercase;color:var(--white);">Existing Photos <span id="existingCount" style="color:var(--gold);"></span></div>
+          <select id="filterCategory" onchange="loadExistingPhotos()" style="max-width:180px;padding:8px 12px;font-size:13px;">
+            <option value="all">All Categories</option>
+            <option value="holiday">Holiday</option>
+            <option value="events">Events</option>
+            <option value="veterans">Veterans</option>
+          </select>
+        </div>
+        <div class="admin-gallery-grid" id="existingGallery">
+          <div style="color:var(--gray);font-family:'Barlow Condensed',sans-serif;letter-spacing:2px;text-transform:uppercase;font-size:12px;padding:20px 0;grid-column:1/-1;">Loading...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUBMISSIONS -->
+    <div class="panel" id="panel-submissions">
+      <div class="panel-header">
+        <div class="panel-title">Membership Submissions</div>
+        <div class="panel-sub">All membership interest form submissions from the website.</div>
+      </div>
+      <div class="export-bar">
+        <span class="export-count" id="submissionCount">Loading...</span>
+        <button class="btn btn-sm btn-gold" onclick="exportCSV()">Export CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table id="submissionsTable">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Department</th>
+              <th>Message</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="submissionsBody">
+            <tr><td colspan="6" class="muted" style="text-align:center;padding:32px;">Loading submissions...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── CONFIG ──
+const ADMIN_PASSWORD = 'AF933LOC';
+const SUPABASE_URL = 'https://yivtsyexkioboplfrfpt.supabase.co';
+const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlpdnRzeWV4a2lvYm9wbGZyZnB0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIyMTM5OTUsImV4cCI6MjA4Nzc4OTk5NX0.n45Pajy7fMGqZbMMC8loMaJcHmGWj4jN7RdDvakT7h4';
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+// ── AUTH ──
+function attemptLogin() {
+  const pw = document.getElementById('passwordInput').value;
+  const err = document.getElementById('loginError');
+  if (pw === ADMIN_PASSWORD) {
+    sessionStorage.setItem('afge_admin', '1');
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('adminApp').style.display = 'flex';
+    document.getElementById('adminApp').style.flexDirection = 'column';
+    initAdmin();
+  } else {
+    err.style.display = 'block';
+    document.getElementById('passwordInput').value = '';
+    document.getElementById('passwordInput').focus();
+  }
+}
+
+function logout() {
+  sessionStorage.removeItem('afge_admin');
+  location.reload();
+}
+
+// Check if already logged in
+if (sessionStorage.getItem('afge_admin') === '1') {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('adminApp').style.display = 'flex';
+  document.getElementById('adminApp').style.flexDirection = 'column';
+  window.addEventListener('DOMContentLoaded', initAdmin);
+}
+
+// ── PANEL NAV ──
+function switchPanel(name, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.admin-nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  btn.classList.add('active');
+  if (name === 'gallery') loadExistingPhotos();
+  if (name === 'submissions') loadSubmissions();
+}
+
+// ── INIT ──
+async function initAdmin() {
+  loadDashboardStats();
+}
+
+async function loadDashboardStats() {
+  try {
+    const [photosRes, subsRes] = await Promise.all([
+      db.from('gallery_photos').select('id', { count: 'exact', head: true }),
+      db.from('membership_inquiries').select('id', { count: 'exact', head: true })
+    ]);
+    document.getElementById('statPhotos').textContent = photosRes.count ?? '0';
+    document.getElementById('statSubmissions').textContent = subsRes.count ?? '0';
+
+    const thisMonth = new Date();
+    thisMonth.setDate(1); thisMonth.setHours(0,0,0,0);
+    const newRes = await db.from('membership_inquiries').select('id', { count: 'exact', head: true }).gte('created_at', thisMonth.toISOString());
+    document.getElementById('statNew').textContent = newRes.count ?? '0';
+  } catch(e) { console.error(e); }
+}
+
+// ── UPLOAD QUEUE ──
+let uploadFiles = [];
+
+const adminUploadZone = document.getElementById('adminUploadZone');
+const adminFileInput = document.getElementById('adminFileInput');
+
+adminUploadZone.addEventListener('click', () => adminFileInput.click());
+adminUploadZone.addEventListener('dragover', e => { e.preventDefault(); adminUploadZone.classList.add('drag-over'); });
+adminUploadZone.addEventListener('dragleave', () => adminUploadZone.classList.remove('drag-over'));
+adminUploadZone.addEventListener('drop', e => {
+  e.preventDefault(); adminUploadZone.classList.remove('drag-over');
+  addToQueue(e.dataTransfer.files);
+});
+adminFileInput.addEventListener('change', e => addToQueue(e.target.files));
+
+function addToQueue(files) {
+  const imgs = Array.from(files).filter(f => f.type.startsWith('image/'));
+  uploadFiles = [...uploadFiles, ...imgs];
+  renderQueue();
+}
+
+function renderQueue() {
+  const queue = document.getElementById('uploadQueue');
+  const section = document.getElementById('queueSection');
+  const countEl = document.getElementById('queueCount');
+  queue.innerHTML = '';
+  if (uploadFiles.length === 0) { section.style.display = 'none'; return; }
+  section.style.display = 'block';
+  countEl.textContent = uploadFiles.length + ' photo' + (uploadFiles.length !== 1 ? 's' : '') + ' ready to upload';
+  uploadFiles.forEach((file, i) => {
+    const item = document.createElement('div');
+    item.className = 'queue-item';
+    const url = URL.createObjectURL(file);
+    item.innerHTML = '<img src="' + url + '" alt=""/><button class="remove-btn" onclick="removeFromQueue(' + i + ')">✕</button>';
+    queue.appendChild(item);
+  });
+}
+
+function removeFromQueue(i) {
+  uploadFiles.splice(i, 1);
+  renderQueue();
+}
+
+function clearQueue() {
+  uploadFiles = [];
+  renderQueue();
+  document.getElementById('adminFileInput').value = '';
+}
+
+async function uploadQueue() {
+  if (!uploadFiles.length) return;
+  const category = document.getElementById('uploadCategory').value;
+  const btn = document.getElementById('uploadBtn');
+  const progressWrap = document.getElementById('progressWrap');
+  const progressBar = document.getElementById('progressBar');
+  const progressLabel = document.getElementById('progressLabel');
+
+  btn.disabled = true;
+  progressWrap.style.display = 'block';
+
+  let uploaded = 0;
+  const total = uploadFiles.length;
+  const errors = [];
+
+  for (const file of uploadFiles) {
+    try {
+      const ext = file.name.split('.').pop().toLowerCase();
+      const filename = category + '/' + Date.now() + '_' + Math.random().toString(36).substr(2,6) + '.' + ext;
+
+      const { error: storageError } = await db.storage.from('gallery').upload(filename, file, { contentType: file.type, upsert: false });
+      if (storageError) throw storageError;
+
+      const { error: dbError } = await db.from('gallery_photos').insert({ file_path: filename, category, caption: '' });
+      if (dbError) throw dbError;
+
+      uploaded++;
+    } catch (err) {
+      errors.push(file.name + ': ' + (err.message || 'upload failed'));
+    }
+
+    const pct = Math.round(((uploadFiles.indexOf(file) + 1) / total) * 100);
+    progressBar.style.width = pct + '%';
+    progressLabel.textContent = 'Uploading ' + (uploadFiles.indexOf(file) + 1) + ' of ' + total + '...';
+  }
+
+  btn.disabled = false;
+  progressLabel.textContent = '';
+  progressWrap.style.display = 'none';
+
+  if (errors.length === 0) {
+    showToast('✓ ' + uploaded + ' photo' + (uploaded !== 1 ? 's' : '') + ' uploaded successfully!');
+    clearQueue();
+    loadExistingPhotos();
+    loadDashboardStats();
+  } else {
+    showToast(uploaded + ' uploaded, ' + errors.length + ' failed', true);
+    console.error('Upload errors:', errors);
+  }
+}
+
+// ── EXISTING GALLERY ──
+async function loadExistingPhotos() {
+  const grid = document.getElementById('existingGallery');
+  const countEl = document.getElementById('existingCount');
+  const filter = document.getElementById('filterCategory').value;
+  grid.innerHTML = '<div style="color:var(--gray);font-family:Barlow Condensed,sans-serif;letter-spacing:2px;text-transform:uppercase;font-size:12px;padding:20px 0;grid-column:1/-1;">Loading...</div>';
+
+  try {
+    let query = db.from('gallery_photos').select('*').order('created_at', { ascending: false });
+    if (filter !== 'all') query = query.eq('category', filter);
+    const { data, error } = await query;
+    if (error) throw error;
+
+    countEl.textContent = '(' + (data.length) + ')';
+    grid.innerHTML = '';
+
+    if (!data.length) {
+      grid.innerHTML = '<div style="color:var(--gray);font-family:Barlow Condensed,sans-serif;letter-spacing:2px;text-transform:uppercase;font-size:12px;padding:20px 0;grid-column:1/-1;">No photos yet</div>';
+      return;
+    }
+
+    data.forEach(photo => {
+      const url = db.storage.from('gallery').getPublicUrl(photo.file_path).data.publicUrl;
+      const item = document.createElement('div');
+      item.className = 'admin-gallery-item';
+      item.innerHTML = `
+        <img src="${url}" alt="" loading="lazy"/>
+        <div class="cat-badge">${photo.category}</div>
+        <div class="admin-gallery-item-overlay">
+          <button class="btn btn-sm btn-danger" onclick="deletePhoto('${photo.id}','${photo.file_path}')">Delete</button>
+        </div>
+      `;
+      grid.appendChild(item);
+    });
+  } catch(e) {
+    grid.innerHTML = '<div style="color:var(--danger);font-size:13px;padding:20px 0;grid-column:1/-1;">Error loading photos</div>';
+  }
+}
+
+async function deletePhoto(id, filePath) {
+  if (!confirm('Delete this photo? This cannot be undone.')) return;
+  try {
+    await db.storage.from('gallery').remove([filePath]);
+    await db.from('gallery_photos').delete().eq('id', id);
+    showToast('Photo deleted');
+    loadExistingPhotos();
+    loadDashboardStats();
+  } catch(e) {
+    showToast('Delete failed', true);
+  }
+}
+
+// ── SUBMISSIONS ──
+let allSubmissions = [];
+
+async function loadSubmissions() {
+  const tbody = document.getElementById('submissionsBody');
+  const countEl = document.getElementById('submissionCount');
+  tbody.innerHTML = '<tr><td colspan="6" class="muted" style="text-align:center;padding:32px;">Loading...</td></tr>';
+
+  try {
+    const { data, error } = await db.from('membership_inquiries').select('*').order('created_at', { ascending: false });
+    if (error) throw error;
+    allSubmissions = data || [];
+    countEl.textContent = allSubmissions.length + ' total submission' + (allSubmissions.length !== 1 ? 's' : '');
+    renderSubmissions();
+  } catch(e) {
+    tbody.innerHTML = '<tr><td colspan="6" class="muted" style="text-align:center;padding:32px;">Error loading submissions</td></tr>';
+  }
+}
+
+function renderSubmissions() {
+  const tbody = document.getElementById('submissionsBody');
+  if (!allSubmissions.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="muted" style="text-align:center;padding:32px;">No submissions yet</td></tr>';
+    return;
+  }
+  tbody.innerHTML = allSubmissions.map(s => {
+    const date = new Date(s.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    return `<tr>
+      <td class="muted">${date}</td>
+      <td><strong>${s.first_name} ${s.last_name}</strong></td>
+      <td><a href="mailto:${s.email}" style="color:var(--gold);text-decoration:none;">${s.email}</a></td>
+      <td class="muted">${s.department || '—'}</td>
+      <td class="muted" style="max-width:200px;word-break:break-word;">${s.message || '—'}</td>
+      <td><button class="btn btn-sm btn-danger" onclick="deleteSubmission('${s.id}')">Delete</button></td>
+    </tr>`;
+  }).join('');
+}
+
+async function deleteSubmission(id) {
+  if (!confirm('Delete this submission? This cannot be undone.')) return;
+  try {
+    await db.from('membership_inquiries').delete().eq('id', id);
+    allSubmissions = allSubmissions.filter(s => s.id !== id);
+    document.getElementById('submissionCount').textContent = allSubmissions.length + ' total submission' + (allSubmissions.length !== 1 ? 's' : '');
+    renderSubmissions();
+    showToast('Submission deleted');
+    loadDashboardStats();
+  } catch(e) { showToast('Delete failed', true); }
+}
+
+function exportCSV() {
+  if (!allSubmissions.length) { showToast('No submissions to export', true); return; }
+  const headers = ['Date', 'First Name', 'Last Name', 'Email', 'Department', 'Message'];
+  const rows = allSubmissions.map(s => [
+    new Date(s.created_at).toLocaleDateString(),
+    s.first_name, s.last_name, s.email,
+    s.department || '', (s.message || '').replace(/,/g, ';')
+  ]);
+  const csv = [headers, ...rows].map(r => r.map(v => '"' + v + '"').join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'afge933-submissions-' + new Date().toISOString().split('T')[0] + '.csv';
+  a.click();
+  showToast('CSV exported!');
+}
+
+// ── TOAST ──
+let toastTimer;
+function showToast(msg, isError = false) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.className = 'toast show' + (isError ? ' error' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.className = 'toast'; }, 3500);
+}
+</script>
+</body>
+</html>

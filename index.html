@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AFGE Local 933 — Detroit VA Medical Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Barlow+Condensed:wght@400;500;600;700;800;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --navy: #0a1628;
+  --navy-mid: #112240;
+  --navy-light: #1a3a6e;
+  --gold: #c9a84c;
+  --gold-light: #e8c96a;
+  --gold-pale: #f5e9c8;
+  --white: #ffffff;
+  --off-white: #f8f5ef;
+  --gray: #8a9ab5;
+  --text: #e8eaf0;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--navy);
+  color: var(--text);
+  font-family: 'Barlow', sans-serif;
+  font-weight: 300;
+  overflow-x: hidden;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--navy); }
+::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 3px; }
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 5vw;
+  height: 72px;
+  background: rgba(10,22,40,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(201,168,76,0.2);
+}
+
+.nav-brand {
+  display: flex; align-items: center; gap: 14px;
+  text-decoration: none;
+}
+
+.nav-emblem {
+  width: 44px; height: 44px;
+  background: var(--gold);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900; font-size: 11px;
+  color: var(--navy);
+  letter-spacing: 0.5px;
+  text-align: center;
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+
+.nav-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700; font-size: 15px;
+  color: var(--white);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  line-height: 1.3;
+}
+
+.nav-title span {
+  display: block;
+  font-weight: 400; font-size: 11px;
+  color: var(--gold);
+  letter-spacing: 2px;
+}
+
+.nav-links {
+  display: flex; gap: 32px; list-style: none;
+}
+
+.nav-links a {
+  color: var(--gray);
+  text-decoration: none;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600; font-size: 13px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  transition: color 0.2s;
+}
+
+.nav-links a:hover { color: var(--gold); }
+
+.nav-cta {
+  background: var(--gold);
+  color: var(--navy) !important;
+  padding: 8px 20px;
+  border-radius: 2px;
+  font-weight: 700 !important;
+}
+.nav-cta:hover { background: var(--gold-light); color: var(--navy) !important; }
+
+.hamburger {
+  display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 4px;
+}
+.hamburger span { width: 24px; height: 2px; background: var(--white); display: block; transition: 0.3s; }
+
+/* ── HERO ── */
+#hero {
+  min-height: 100vh;
+  display: flex; align-items: center;
+  position: relative;
+  overflow: hidden;
+  padding: 120px 5vw 80px;
+}
+
+.hero-bg {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(135deg, rgba(10,22,40,0.97) 0%, rgba(17,34,64,0.9) 50%, rgba(10,22,40,0.97) 100%);
+}
+
+/* Subtle grid lines */
+.hero-bg::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+/* Gold diagonal stripe accent */
+.hero-bg::after {
+  content: '';
+  position: absolute;
+  top: -20%; right: -5%;
+  width: 55%; height: 140%;
+  background: linear-gradient(135deg, transparent 40%, rgba(201,168,76,0.06) 50%, transparent 60%);
+  transform: skewX(-15deg);
+}
+
+.hero-content {
+  position: relative; z-index: 2;
+  max-width: 760px;
+}
+
+.hero-eyebrow {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600; font-size: 13px;
+  letter-spacing: 4px; text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 20px;
+  display: flex; align-items: center; gap: 12px;
+  opacity: 0; animation: fadeUp 0.8s 0.2s ease forwards;
+}
+
+.hero-eyebrow::before {
+  content: '';
+  width: 40px; height: 1px; background: var(--gold);
+}
+
+.hero-h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 700; font-size: clamp(52px, 8vw, 96px);
+  line-height: 0.95;
+  color: var(--white);
+  margin-bottom: 8px;
+  opacity: 0; animation: fadeUp 0.8s 0.4s ease forwards;
+}
+
+.hero-h1 em {
+  font-style: italic;
+  color: var(--gold);
+}
+
+.hero-local {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900; font-size: clamp(64px, 10vw, 128px);
+  line-height: 0.85;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(201,168,76,0.3);
+  letter-spacing: -2px;
+  margin-bottom: 32px;
+  opacity: 0; animation: fadeUp 0.8s 0.5s ease forwards;
+}
+
+.hero-sub {
+  font-size: 17px; line-height: 1.7;
+  color: var(--gray);
+  max-width: 520px;
+  margin-bottom: 44px;
+  opacity: 0; animation: fadeUp 0.8s 0.6s ease forwards;
+}
+
+.hero-sub strong { color: var(--white); font-weight: 500; }
+
+.hero-actions {
+  display: flex; gap: 16px; flex-wrap: wrap;
+  opacity: 0; animation: fadeUp 0.8s 0.8s ease forwards;
+}
+
+.btn-primary {
+  display: inline-block;
+  background: var(--gold);
+  color: var(--navy);
+  padding: 15px 36px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700; font-size: 14px;
+  letter-spacing: 2px; text-transform: uppercase;
+  text-decoration: none;
+  border-radius: 2px;
+  transition: background 0.2s, transform 0.2s;
+}
+.btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); }
+
+.btn-outline {
+  display: inline-block;
+  border: 1px solid rgba(201,168,76,0.5);
+  color: var(--gold);
+  padding: 15px 36px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700; font-size: 14px;
+  letter-spacing: 2px; text-transform: uppercase;
+  text-decoration: none;
+  border-radius: 2px;
+  transition: all 0.2s;
+}
+.btn-outline:hover { background: rgba(201,168,76,0.1); border-color: var(--gold); }
+
+.hero-stats {
+  position: absolute; right: 5vw; bottom: 80px;
+  display: flex; gap: 48px;
+  opacity: 0; animation: fadeUp 0.8s 1s ease forwards;
+}
+
+.stat { text-align: center; }
+.stat-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 700; font-size: 42px;
+  color: var(--gold);
+  line-height: 1;
+}
+.stat-label {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--gray);
+  margin-top: 4px;
+}
+
+/* ── SECTION SHARED ── */
+section { padding: 100px 5vw; }
+
+.section-eyebrow {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600; font-size: 12px;
+  letter-spacing: 4px; text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 12px;
+  display: flex; align-items: center; gap: 10px;
+}
+.section-eyebrow::before { content: ''; width: 30px; height: 1px; background: var(--gold); }
+
+.section-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 700; font-size: clamp(36px, 5vw, 56px);
+  line-height: 1.1;
+  color: var(--white);
+  margin-bottom: 20px;
+}
+.section-title em { font-style: italic; color: var(--gold); }
+
+.section-lead {
+  font-size: 16px; line-height: 1.8;
+  color: var(--gray);
+  max-width: 600px;
+}
+
+/* ── ABOUT ── */
+#about {
+  background: var(--navy-mid);
+  position: relative;
+  overflow: hidden;
+}
+
+#about::before {
+  content: 'AFGE';
+  position: absolute; right: -2%;  top: 50%;
+  transform: translateY(-50%);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900; font-size: 22vw;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(201,168,76,0.05);
+  pointer-events: none; user-select: none;
+  line-height: 1;
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+  position: relative; z-index: 1;
+}
+
+.about-body {
+  font-size: 16px; line-height: 1.9;
+  color: #aab4c8;
+  margin-top: 24px;
+}
+
+.about-body p { margin-bottom: 18px; }
+.about-body strong { color: var(--white); font-weight: 500; }
+
+.about-pillars {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 2px;
+}
+
+.pillar {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(201,168,76,0.12);
+  padding: 28px 24px;
+  transition: background 0.3s, border-color 0.3s;
+}
+.pillar:hover {
+  background: rgba(201,168,76,0.06);
+  border-color: rgba(201,168,76,0.3);
+}
+
+.pillar-icon {
+  font-size: 28px; margin-bottom: 12px;
+}
+
+.pillar-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700; font-size: 16px;
+  letter-spacing: 1px; text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+
+.pillar-text { font-size: 14px; color: var(--gray); line-height: 1.6; }
+
+/* ── LEADERSHIP ── */
+#leadership { background: var(--navy); }
+
+.leadership-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 20px;
+  margin-top: 56px;
+}
+
+.leader-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(201,168,76,0.1);
+  transition: border-color 0.3s, transform 0.3s;
+  cursor: default;
+}
+
+.leader-card:hover {
+  border-color: rgba(201,168,76,0.4);
+  transform: translateY(-6px);
+}
+
+.leader-card:hover .leader-overlay { opacity: 1; }
+.leader-card:hover .leader-photo { transform: scale(1.04); }
+
+.leader-photo-wrap {
+  aspect-ratio: 3/4;
+  overflow: hidden;
+  position: relative;
+}
+
+.leader-photo {
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: top center;
+  display: block;
+  transition: transform 0.5s ease;
+  filter: grayscale(15%);
+}
+
+.leader-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(10,22,40,0.85) 0%, transparent 50%);
+  opacity: 0.6;
+  transition: opacity 0.3s;
+}
+
+.leader-info {
+  padding: 18px 16px;
+  background: var(--navy-mid);
+  border-top: 2px solid var(--gold);
+}
+
+.leader-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 700; font-size: 18px;
+  color: var(--white);
+  line-height: 1.2;
+  margin-bottom: 4px;
+}
+
+.leader-role {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600; font-size: 11px;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--gold);
+}
+
+/* ── EVENTS ── */
+#events { background: var(--navy-mid); }
+
+.events-layout {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 60px;
+  margin-top: 56px;
+}
+
+.events-list { display: flex; flex-direction: column; gap: 2px; }
+
+.event-item {
+  display: grid;
+  grid-template-columns: 80px 1fr auto;
+  gap: 20px;
+  align-items: center;
+  padding: 24px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(201,168,76,0.1);
+  border-left: 3px solid var(--gold);
+  transition: background 0.2s;
+}
+.event-item:hover { background: rgba(201,168,76,0.05); }
+
+.event-date {
+  text-align: center;
+  font-family: 'Barlow Condensed', sans-serif;
+}
+.event-month {
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--gold);
+}
+.event-day { font-size: 36px; font-weight: 800; color: var(--white); line-height: 1; }
+
+.event-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 600; font-size: 20px;
+  color: var(--white);
+  margin-bottom: 4px;
+}
+.event-detail { font-size: 13px; color: var(--gray); }
+
+.event-badge {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 1px; text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+.badge-upcoming { background: rgba(201,168,76,0.15); color: var(--gold); border: 1px solid rgba(201,168,76,0.3); }
+.badge-members { background: rgba(26,58,110,0.6); color: #7aa3e0; border: 1px solid rgba(122,163,224,0.3); }
+
+.news-panel {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(201,168,76,0.12);
+  padding: 32px;
+}
+
+.news-header {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700; font-size: 13px;
+  letter-spacing: 3px; text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(201,168,76,0.2);
+}
+
+.news-item { margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.news-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+.news-date {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 6px;
+}
+.news-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 600; font-size: 18px;
+  color: var(--white);
+  line-height: 1.3; margin-bottom: 6px;
+}
+.news-excerpt { font-size: 13px; color: var(--gray); line-height: 1.6; }
+
+/* ── GALLERY ── */
+#gallery { background: var(--navy); }
+
+.gallery-tabs {
+  display: flex; gap: 0; margin-top: 40px; margin-bottom: 32px;
+  border-bottom: 1px solid rgba(201,168,76,0.2);
+  flex-wrap: wrap;
+}
+
+.gallery-tab {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600; font-size: 13px;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--gray);
+  padding: 12px 28px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: all 0.2s;
+  background: none; border-top: none; border-left: none; border-right: none;
+}
+.gallery-tab:hover { color: var(--white); }
+.gallery-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+/* Upload zone */
+.upload-zone {
+  border: 2px dashed rgba(201,168,76,0.3);
+  padding: 32px;
+  text-align: center;
+  margin-bottom: 28px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  border-radius: 2px;
+}
+.upload-zone:hover, .upload-zone.drag-over {
+  border-color: var(--gold);
+  background: rgba(201,168,76,0.04);
+}
+.upload-zone input { display: none; }
+.upload-icon { font-size: 32px; margin-bottom: 10px; opacity: 0.6; }
+.upload-text {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600; font-size: 14px;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 4px;
+}
+.upload-hint { font-size: 13px; color: var(--gray); }
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 6px;
+}
+
+.gallery-item {
+  aspect-ratio: 1;
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+  background: var(--navy-mid);
+}
+
+.gallery-item img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+  display: block;
+}
+
+.gallery-item:hover img { transform: scale(1.06); }
+
+.gallery-item-overlay {
+  position: absolute; inset: 0;
+  background: rgba(10,22,40,0.5);
+  opacity: 0; transition: opacity 0.3s;
+  display: flex; align-items: center; justify-content: center;
+}
+.gallery-item:hover .gallery-item-overlay { opacity: 1; }
+.gallery-item-overlay span { color: white; font-size: 24px; }
+
+.gallery-item.placeholder {
+  border: 1px dashed rgba(201,168,76,0.15);
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 8px;
+}
+.gallery-item.placeholder .ph-icon { font-size: 28px; opacity: 0.2; }
+.gallery-item.placeholder .ph-text {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--gray); opacity: 0.5;
+}
+
+/* Lightbox */
+.lightbox {
+  display: none; position: fixed; inset: 0; z-index: 999;
+  background: rgba(5,12,24,0.96);
+  align-items: center; justify-content: center;
+  padding: 40px;
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: 90vw; max-height: 85vh;
+  object-fit: contain;
+  border: 1px solid rgba(201,168,76,0.2);
+}
+.lightbox-close {
+  position: absolute; top: 24px; right: 32px;
+  color: var(--gold); font-size: 32px; cursor: pointer;
+  background: none; border: none; line-height: 1;
+}
+.lightbox-nav {
+  position: absolute;
+  top: 50%; transform: translateY(-50%);
+  color: var(--gold); font-size: 36px; cursor: pointer;
+  background: rgba(10,22,40,0.6); border: none;
+  padding: 16px 14px; line-height: 1;
+}
+.lightbox-prev { left: 16px; }
+.lightbox-next { right: 16px; }
+
+/* ── JOIN ── */
+#join {
+  background: var(--gold);
+  padding: 100px 5vw;
+}
+
+.join-inner {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+}
+
+.join-left .section-eyebrow { color: var(--navy); }
+.join-left .section-eyebrow::before { background: var(--navy); }
+.join-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 700; font-size: clamp(40px, 5vw, 60px);
+  color: var(--navy); line-height: 1.05; margin-bottom: 20px;
+}
+.join-body { font-size: 16px; line-height: 1.8; color: var(--navy-mid); margin-bottom: 32px; }
+
+.join-form {
+  background: var(--navy);
+  padding: 40px;
+  border-radius: 2px;
+}
+.form-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 800; font-size: 18px;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 28px;
+}
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.form-row.full { grid-template-columns: 1fr; }
+
+label {
+  display: block;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--gray); margin-bottom: 6px;
+}
+
+input, select, textarea {
+  width: 100%; padding: 12px 16px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(201,168,76,0.2);
+  color: var(--white);
+  font-family: 'Barlow', sans-serif;
+  font-size: 14px;
+  border-radius: 2px;
+  transition: border-color 0.2s;
+  outline: none;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+select option { background: var(--navy-mid); }
+textarea { resize: vertical; min-height: 80px; }
+
+.form-submit {
+  width: 100%; padding: 14px;
+  background: var(--gold);
+  color: var(--navy);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 800; font-size: 15px;
+  letter-spacing: 3px; text-transform: uppercase;
+  border: none; cursor: pointer; border-radius: 2px;
+  margin-top: 8px;
+  transition: background 0.2s;
+}
+.form-submit:hover { background: var(--gold-light); }
+
+.benefits-list { list-style: none; margin-top: 24px; display: flex; flex-direction: column; gap: 10px; }
+.benefits-list li {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: 15px; color: var(--navy-mid);
+}
+.benefits-list li::before { content: '✓'; color: var(--navy); font-weight: 800; flex-shrink: 0; }
+
+/* ── CONTACT ── */
+#contact { background: var(--navy-mid); }
+
+.contact-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 60px;
+  margin-top: 56px;
+}
+
+.contact-info-block { margin-bottom: 32px; }
+.contact-label {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 3px; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 6px;
+}
+.contact-value {
+  font-size: 17px; color: var(--white);
+}
+.contact-value a { color: var(--white); text-decoration: none; }
+.contact-value a:hover { color: var(--gold); }
+
+.map-embed {
+  width: 100%; height: 380px;
+  border: 1px solid rgba(201,168,76,0.15);
+  filter: grayscale(30%) contrast(1.1);
+}
+
+/* ── FOOTER ── */
+footer {
+  background: #060e1b;
+  padding: 48px 5vw 32px;
+  border-top: 1px solid rgba(201,168,76,0.15);
+}
+
+.footer-inner {
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 24px;
+  margin-bottom: 32px;
+}
+
+.footer-logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 700; font-size: 24px;
+  color: var(--white);
+}
+.footer-logo span { color: var(--gold); }
+
+.footer-links {
+  display: flex; gap: 28px; list-style: none; flex-wrap: wrap;
+}
+.footer-links a {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12px; font-weight: 600;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--gray); text-decoration: none;
+  transition: color 0.2s;
+}
+.footer-links a:hover { color: var(--gold); }
+
+.footer-bottom {
+  text-align: center;
+  font-size: 12px; color: rgba(138,154,181,0.5);
+  border-top: 1px solid rgba(255,255,255,0.05);
+  padding-top: 24px;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.reveal {
+  opacity: 0; transform: translateY(32px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ── MOBILE ── */
+@media (max-width: 900px) {
+  .nav-links { display: none; }
+  .hamburger { display: flex; }
+
+  .nav-links.open {
+    display: flex; flex-direction: column;
+    position: absolute; top: 72px; left: 0; right: 0;
+    background: rgba(10,22,40,0.98);
+    padding: 24px 5vw;
+    gap: 16px;
+    border-bottom: 1px solid rgba(201,168,76,0.2);
+  }
+
+  .about-grid { grid-template-columns: 1fr; gap: 40px; }
+  .leadership-grid { grid-template-columns: repeat(2, 1fr); }
+  .events-layout { grid-template-columns: 1fr; }
+  .join-inner { grid-template-columns: 1fr; }
+  .contact-grid { grid-template-columns: 1fr; }
+  .hero-stats { position: static; margin-top: 48px; }
+  #hero { flex-direction: column; }
+  .form-row { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 560px) {
+  .leadership-grid { grid-template-columns: 1fr 1fr; }
+  .about-pillars { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav id="navbar">
+  <a href="#hero" class="nav-brand">
+    <div class="nav-emblem">AFGE<br>933</div>
+    <div class="nav-title">
+      Local 933
+      <span>AFL-CIO · Detroit, MI</span>
+    </div>
+  </a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#about">About</a></li>
+    <li><a href="#leadership">Leadership</a></li>
+    <li><a href="#events">Events</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="#join" class="nav-cta">Join Now</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- ── HERO ── -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">American Federation of Government Employees</div>
+    <h1 class="hero-h1"><em>Fighting</em> for<br>Detroit's</h1>
+    <div class="hero-local">Local 933</div>
+    <p class="hero-sub">
+      Representing the dedicated men and women of the <strong>John D. Dingell VA Medical Center</strong> — nurses, doctors, administrators, and support staff who serve our nation's veterans every day.
+    </p>
+    <div class="hero-actions">
+      <a href="#join" class="btn-primary">Join the Union</a>
+      <a href="#about" class="btn-outline">Our Mission</a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">35+</div>
+      <div class="stat-label">Years Fighting</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">820K</div>
+      <div class="stat-label">AFGE Members</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">VA</div>
+      <div class="stat-label">Detroit VAMC</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ABOUT ── -->
+<section id="about">
+  <div class="about-grid">
+    <div class="reveal">
+      <div class="section-eyebrow">Who We Are</div>
+      <h2 class="section-title">Defending Workers.<br><em>Serving Veterans.</em></h2>
+      <div class="about-body">
+        <p>AFGE Local 933 represents the hardworking employees of the <strong>John D. Dingell VA Medical Center</strong> in Detroit, Michigan — part of the American Federation of Government Employees, the largest federal employee union in the United States.</p>
+        <p>For over three decades, Local 933 has fought for fair wages, safe working conditions, due process rights, and the dignity every federal employee deserves. Our work directly supports the mission of the VA: to care for those who have served our nation.</p>
+        <p>We are proud members of <strong>AFGE District 7</strong> and affiliated with the <strong>AFL-CIO</strong>. Together, we build power in the workplace and in our communities.</p>
+      </div>
+    </div>
+    <div class="about-pillars reveal">
+      <div class="pillar">
+        <div class="pillar-icon">⚖️</div>
+        <div class="pillar-title">Legal Representation</div>
+        <div class="pillar-text">Expert advocacy when you face disciplinary action, grievances, or unfair treatment on the job.</div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-icon">🏛️</div>
+        <div class="pillar-title">Legislative Advocacy</div>
+        <div class="pillar-text">Fighting for federal workers in Congress, statehouses, and the halls of power.</div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-icon">🤝</div>
+        <div class="pillar-title">Collective Bargaining</div>
+        <div class="pillar-text">Negotiating contracts that protect wages, benefits, and working conditions for every member.</div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-icon">🎓</div>
+        <div class="pillar-title">Member Education</div>
+        <div class="pillar-text">Training, resources, and leadership development to empower members at every level.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── LEADERSHIP ── -->
+<section id="leadership">
+  <div class="reveal">
+    <div class="section-eyebrow">Our Officers</div>
+    <h2 class="section-title">Chapter <em>Leadership</em></h2>
+    <p class="section-lead">Elected by the membership to represent, advocate, and lead — our officers bring decades of combined experience fighting for federal workers.</p>
+  </div>
+
+  <div class="leadership-grid reveal">
+
+    <div class="leader-card">
+      <div class="leader-photo-wrap">
+        <img src="ben-mahan.jpg" alt="Benjamin Mahan" class="leader-photo"/>
+        <div class="leader-overlay"></div>
+      </div>
+      <div class="leader-info">
+        <div class="leader-name">Benjamin Mahan</div>
+        <div class="leader-role">President</div>
+      </div>
+    </div>
+
+    <div class="leader-card">
+      <div class="leader-photo-wrap">
+        <img src="lanying-brown.jpg" alt="Lanying Brown" class="leader-photo"/>
+        <div class="leader-overlay"></div>
+      </div>
+      <div class="leader-info">
+        <div class="leader-name">Lanying Brown</div>
+        <div class="leader-role">1st Vice President</div>
+      </div>
+    </div>
+
+    <div class="leader-card">
+      <div class="leader-photo-wrap">
+        <img src="clarence-mckinney.jpg" alt="Clarence McKinney" class="leader-photo"/>
+        <div class="leader-overlay"></div>
+      </div>
+      <div class="leader-info">
+        <div class="leader-name">Clarence McKinney</div>
+        <div class="leader-role">2nd VP · Veterans Coordinator</div>
+      </div>
+    </div>
+
+    <div class="leader-card">
+      <div class="leader-photo-wrap">
+        <img src="stephania-threatt.jpg" alt="Stephania Threatt" class="leader-photo"/>
+        <div class="leader-overlay"></div>
+      </div>
+      <div class="leader-info">
+        <div class="leader-name">Stephania Threatt</div>
+        <div class="leader-role">Treasurer · Chief Steward</div>
+      </div>
+    </div>
+
+    <div class="leader-card">
+      <div class="leader-photo-wrap">
+        <img src="roachal-ford.jpg" alt="Roachal Ford" class="leader-photo"/>
+        <div class="leader-overlay"></div>
+      </div>
+      <div class="leader-info">
+        <div class="leader-name">Roachal Ford</div>
+        <div class="leader-role">Recording Secretary</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── EVENTS & NEWS ── -->
+<section id="events">
+  <div class="reveal">
+    <div class="section-eyebrow">Stay Informed</div>
+    <h2 class="section-title">Events &amp; <em>News</em></h2>
+  </div>
+
+  <div class="events-layout reveal">
+    <div>
+      <div class="events-list">
+
+        <div class="event-item">
+          <div class="event-date">
+            <div class="event-month">Mar</div>
+            <div class="event-day">15</div>
+          </div>
+          <div>
+            <div class="event-name">General Membership Meeting</div>
+            <div class="event-detail">John D. Dingell VAMC · Conference Room B · 12:00 PM</div>
+          </div>
+          <span class="event-badge badge-upcoming">Upcoming</span>
+        </div>
+
+        <div class="event-item">
+          <div class="event-date">
+            <div class="event-month">Apr</div>
+            <div class="event-day">05</div>
+          </div>
+          <div>
+            <div class="event-name">Steward Training Workshop</div>
+            <div class="event-detail">AFGE District 7 Office · Detroit · 9:00 AM – 3:00 PM</div>
+          </div>
+          <span class="event-badge badge-members">Members Only</span>
+        </div>
+
+        <div class="event-item">
+          <div class="event-date">
+            <div class="event-month">May</div>
+            <div class="event-day">19</div>
+          </div>
+          <div>
+            <div class="event-name">Legislative Action Day</div>
+            <div class="event-detail">Washington, D.C. · Advocacy &amp; Lobbying</div>
+          </div>
+          <span class="event-badge badge-upcoming">Upcoming</span>
+        </div>
+
+        <div class="event-item">
+          <div class="event-date">
+            <div class="event-month">Jun</div>
+            <div class="event-day">14</div>
+          </div>
+          <div>
+            <div class="event-name">Summer Member Appreciation</div>
+            <div class="event-detail">Belle Isle Park, Detroit · All Members Welcome</div>
+          </div>
+          <span class="event-badge badge-upcoming">Upcoming</span>
+        </div>
+
+        <div class="event-item">
+          <div class="event-date">
+            <div class="event-month">Sep</div>
+            <div class="event-day">02</div>
+          </div>
+          <div>
+            <div class="event-name">Veteran Employee Appreciation Week</div>
+            <div class="event-detail">John D. Dingell VAMC · Annual Joint Event</div>
+          </div>
+          <span class="event-badge badge-upcoming">Upcoming</span>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="news-panel">
+      <div class="news-header">Latest News</div>
+
+      <div class="news-item">
+        <div class="news-date">February 2026</div>
+        <div class="news-title">AFGE Files Suit to Protect Federal Worker Rights</div>
+        <div class="news-excerpt">Local 933 stands with AFGE national in defending the rights of all federal employees against unlawful workforce reductions.</div>
+      </div>
+
+      <div class="news-item">
+        <div class="news-date">January 2026</div>
+        <div class="news-title">New Contract Provisions Take Effect</div>
+        <div class="news-excerpt">Updated bargaining agreement brings improved safety protocols and scheduling protections for Detroit VAMC staff.</div>
+      </div>
+
+      <div class="news-item">
+        <div class="news-date">December 2025</div>
+        <div class="news-title">Holiday Celebration Recap</div>
+        <div class="news-excerpt">Members came together for our annual holiday gathering. See the photos in our gallery!</div>
+      </div>
+
+      <div class="news-item">
+        <div class="news-date">September 2025</div>
+        <div class="news-title">Veteran Appreciation Week: Detroit as National Model</div>
+        <div class="news-excerpt">Detroit VAMC's joint labor-management event was recognized nationally by AFGE as a model program.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── GALLERY ── -->
+<section id="gallery">
+  <div class="reveal">
+    <div class="section-eyebrow">Community &amp; Events</div>
+    <h2 class="section-title">Photo <em>Gallery</em></h2>
+    <p class="section-lead">Memories from our holiday celebrations, appreciation events, and union milestones.</p>
+  </div>
+
+  <div class="gallery-tabs reveal">
+    <button class="gallery-tab active" data-tab="all">All Photos</button>
+    <button class="gallery-tab" data-tab="holiday">Holiday Celebrations</button>
+    <button class="gallery-tab" data-tab="events">Union Events</button>
+    <button class="gallery-tab" data-tab="veterans">Veterans Week</button>
+  </div>
+
+  <div class="gallery-grid reveal" id="galleryGrid">
+    <div class="gallery-item placeholder"><div class="ph-icon">⏳</div><div class="ph-text">Loading Photos...</div></div>
+  </div>
+</section>
+
+<!-- ── JOIN ── -->
+<section id="join">
+  <div class="join-inner">
+    <div class="join-left reveal">
+      <div class="section-eyebrow" style="color:var(--navy);">Become a Member</div>
+      <h2 class="join-title">Stronger<br><em style="color:var(--navy-light);">Together</em></h2>
+      <p class="join-body">
+        When you join AFGE Local 933, you join hundreds of thousands of federal workers fighting for dignity, fairness, and respect on the job. Your membership amplifies every voice in our workplace.
+      </p>
+      <ul class="benefits-list">
+        <li>Legal representation in grievances and disciplinary matters</li>
+        <li>Collective bargaining for wages, benefits &amp; conditions</li>
+        <li>Access to AFGE member discounts and benefits</li>
+        <li>Legislative advocacy in Washington, D.C.</li>
+        <li>Training, education &amp; leadership development</li>
+        <li>A community of fellow federal workers who have your back</li>
+      </ul>
+    </div>
+    <div class="join-form reveal">
+      <div class="form-title">Membership Interest Form</div>
+      <div class="form-row">
+        <div>
+          <label>First Name</label>
+          <input type="text" id="joinFirst" placeholder="First name"/>
+        </div>
+        <div>
+          <label>Last Name</label>
+          <input type="text" id="joinLast" placeholder="Last name"/>
+        </div>
+      </div>
+      <div class="form-row full">
+        <div>
+          <label>Work Email</label>
+          <input type="email" id="joinEmail" placeholder="your@va.gov"/>
+        </div>
+      </div>
+      <div class="form-row full">
+        <div>
+          <label>Department / Service</label>
+          <select id="joinDept">
+            <option value="">Select your department</option>
+            <option>Nursing Service</option>
+            <option>Medical Service</option>
+            <option>Administrative Service</option>
+            <option>Engineering Service</option>
+            <option>Pharmacy Service</option>
+            <option>Mental Health Service</option>
+            <option>Social Work Service</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row full">
+        <div>
+          <label>Questions or Comments</label>
+          <textarea id="joinMessage" placeholder="Any questions about membership?"></textarea>
+        </div>
+      </div>
+      <button type="button" class="form-submit" onclick="handleJoinSubmit(event)">Submit Interest</button>
+      <p style="font-size:12px;color:var(--gray);margin-top:12px;text-align:center;">
+        A steward will contact you. Official 1187 form required to complete enrollment.<br>
+        Questions? <a href="/cdn-cgi/l/email-protection#f392959496ac9f9c90929fcac0c0b39c86879f9c9c98dd909c9e" style="color:var(--gold);"><span class="__cf_email__" data-cfemail="81e0e7e6e4deedeee2e0edb8b2b2c1eef4f5edeeeeeaafe2eeec">[email&#160;protected]</span></a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ── CONTACT ── -->
+<section id="contact">
+  <div class="reveal">
+    <div class="section-eyebrow">Get In Touch</div>
+    <h2 class="section-title">Contact <em>Local 933</em></h2>
+  </div>
+
+  <div class="contact-grid reveal">
+    <div>
+      <div class="contact-info-block">
+        <div class="contact-label">Location</div>
+        <div class="contact-value">
+          John D. Dingell VA Medical Center<br>
+          4646 John R Street<br>
+          Detroit, Michigan 48201
+        </div>
+      </div>
+      <div class="contact-info-block">
+        <div class="contact-label">Email</div>
+        <div class="contact-value">
+          <a href="/cdn-cgi/l/email-protection#afcec9c8caf0c3c0cccec3969c9cefc0dadbc3c0c0c481ccc0c2"><span class="__cf_email__" data-cfemail="4b2a2d2c2e142724282a277278780b243e3f2724242065282426">[email&#160;protected]</span></a>
+        </div>
+      </div>
+      <div class="contact-info-block">
+        <div class="contact-label">National Affiliation</div>
+        <div class="contact-value">
+          American Federation of Government Employees<br>
+          AFL-CIO · AFGE District 7
+        </div>
+      </div>
+      <div class="contact-info-block">
+        <div class="contact-label">Office Hours</div>
+        <div class="contact-value">
+          Monday – Friday: 8:00 AM – 4:30 PM<br>
+          Steward available on request
+        </div>
+      </div>
+      <div class="contact-info-block">
+        <div class="contact-label">Emergency / After Hours</div>
+        <div class="contact-value" style="font-size:14px;color:var(--gray);">
+          For urgent labor-management matters, contact your Chief Steward or email the local directly.
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <iframe
+        class="map-embed"
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2948.8!2d-83.04583!3d42.36944!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8824d19b0e4b5555%3A0xc4a3c3c3c3c3c3c3!2sJohn+D.+Dingell+VA+Medical+Center!5e0!3m2!1sen!2sus!4v1709000000000!5m2!1sen!2sus"
+        style="border:0;" allowfullscreen="" loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        title="John D. Dingell VA Medical Center — 4646 John R St, Detroit, MI 48201"></iframe>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">AFGE <span>Local 933</span></div>
+    <ul class="footer-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#leadership">Leadership</a></li>
+      <li><a href="#events">Events</a></li>
+      <li><a href="#gallery">Gallery</a></li>
+      <li><a href="#join">Join</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li><a href="https://www.afge.org" target="_blank" rel="noopener">AFGE National</a></li>
+    </ul>
+  </div>
+  <div class="footer-bottom">
+    &copy; <span id="footerYear"></span> AFGE Local 933 · John D. Dingell VA Medical Center · Detroit, Michigan · AFL-CIO
+  </div>
+</footer>
+
+<!-- ── LIGHTBOX ── -->
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" id="lbClose">✕</button>
+  <button class="lightbox-nav lightbox-prev" id="lbPrev">&#8249;</button>
+  <img src="" alt="" id="lbImg"/>
+  <button class="lightbox-nav lightbox-next" id="lbNext">&#8250;</button>
+</div>
+
+<script>
+// ── SUPABASE ──
+const SUPABASE_URL = 'https://yivtsyexkioboplfrfpt.supabase.co';
+const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlpdnRzeWV4a2lvYm9wbGZyZnB0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIyMTM5OTUsImV4cCI6MjA4Nzc4OTk5NX0.n45Pajy7fMGqZbMMC8loMaJcHmGWj4jN7RdDvakT7h4';
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+// ── NAV ──
+const hamburger = document.getElementById('hamburger');
+const navLinks = document.getElementById('navLinks');
+hamburger.addEventListener('click', () => navLinks.classList.toggle('open'));
+navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+
+// ── FOOTER YEAR ──
+document.getElementById('footerYear').textContent = new Date().getFullYear();
+
+// ── SCROLL REVEAL ──
+const revealEls = document.querySelectorAll('.reveal');
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); revealObserver.unobserve(e.target); }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+revealEls.forEach(el => revealObserver.observe(el));
+
+// ── GALLERY ──
+let allPhotos = [];
+let activeTab = 'all';
+let currentFiltered = [];
+let lightboxIndex = 0;
+const galleryGrid = document.getElementById('galleryGrid');
+const tabs = document.querySelectorAll('.gallery-tab');
+
+tabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    tabs.forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    activeTab = tab.dataset.tab;
+    renderGallery();
+  });
+});
+
+async function loadGallery() {
+  try {
+    const { data, error } = await db.from('gallery_photos').select('*').order('created_at', { ascending: false });
+    if (error) throw error;
+    allPhotos = data || [];
+    renderGallery();
+  } catch (err) {
+    galleryGrid.innerHTML = '<div style="color:var(--gray);font-family:Barlow Condensed,sans-serif;letter-spacing:2px;text-transform:uppercase;font-size:13px;padding:40px 0;grid-column:1/-1;">Photos coming soon</div>';
+  }
+}
+
+function renderGallery() {
+  currentFiltered = activeTab === 'all' ? allPhotos : allPhotos.filter(p => p.category === activeTab);
+  galleryGrid.innerHTML = '';
+  if (currentFiltered.length === 0) {
+    const msg = allPhotos.length === 0 ? 'Photos coming soon' : 'No photos in this category yet';
+    galleryGrid.innerHTML = '<div style="color:var(--gray);font-family:Barlow Condensed,sans-serif;letter-spacing:2px;text-transform:uppercase;font-size:13px;padding:40px 0;grid-column:1/-1;">' + msg + '</div>';
+    return;
+  }
+  currentFiltered.forEach((photo, idx) => {
+    const url = db.storage.from('gallery').getPublicUrl(photo.file_path).data.publicUrl;
+    const item = document.createElement('div');
+    item.className = 'gallery-item';
+    item.innerHTML = '<img src="' + url + '" alt="' + (photo.caption || 'Gallery photo') + '" loading="lazy"/><div class="gallery-item-overlay"><span>🔍</span></div>';
+    item.addEventListener('click', () => openLightbox(idx));
+    galleryGrid.appendChild(item);
+  });
+}
+
+// ── LIGHTBOX ──
+const lightbox = document.getElementById('lightbox');
+const lbImg = document.getElementById('lbImg');
+function openLightbox(idx) {
+  lightboxIndex = idx;
+  lbImg.src = db.storage.from('gallery').getPublicUrl(currentFiltered[lightboxIndex].file_path).data.publicUrl;
+  lightbox.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeLightbox() { lightbox.classList.remove('open'); document.body.style.overflow = ''; }
+document.getElementById('lbClose').addEventListener('click', closeLightbox);
+lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+document.getElementById('lbPrev').addEventListener('click', () => {
+  lightboxIndex = (lightboxIndex - 1 + currentFiltered.length) % currentFiltered.length;
+  lbImg.src = db.storage.from('gallery').getPublicUrl(currentFiltered[lightboxIndex].file_path).data.publicUrl;
+});
+document.getElementById('lbNext').addEventListener('click', () => {
+  lightboxIndex = (lightboxIndex + 1) % currentFiltered.length;
+  lbImg.src = db.storage.from('gallery').getPublicUrl(currentFiltered[lightboxIndex].file_path).data.publicUrl;
+});
+document.addEventListener('keydown', e => {
+  if (!lightbox.classList.contains('open')) return;
+  if (e.key === 'Escape') closeLightbox();
+  if (e.key === 'ArrowLeft') document.getElementById('lbPrev').click();
+  if (e.key === 'ArrowRight') document.getElementById('lbNext').click();
+});
+
+// ── JOIN FORM ──
+async function handleJoinSubmit(e) {
+  const btn = e.target;
+  btn.textContent = 'Submitting...';
+  btn.disabled = true;
+  const first = document.getElementById('joinFirst').value.trim();
+  const last = document.getElementById('joinLast').value.trim();
+  const email = document.getElementById('joinEmail').value.trim();
+  const dept = document.getElementById('joinDept').value;
+  const message = document.getElementById('joinMessage').value.trim();
+  if (!first || !last || !email) {
+    btn.textContent = 'Please fill in required fields';
+    btn.style.background = '#c0392b'; btn.style.color = '#fff'; btn.disabled = false;
+    setTimeout(() => { btn.textContent = 'Submit Interest'; btn.style.background = ''; btn.style.color = ''; }, 2500);
+    return;
+  }
+  try {
+    const { error } = await db.from('membership_inquiries').insert({ first_name: first, last_name: last, email, department: dept, message });
+    if (error) throw error;
+    btn.textContent = "✓ Submitted — We'll Be In Touch!";
+    btn.style.background = '#2d6a4f'; btn.style.color = '#fff';
+  } catch (err) {
+    btn.textContent = 'Error — Please Email Us Directly';
+    btn.style.background = '#c0392b'; btn.style.color = '#fff'; btn.disabled = false;
+  }
+}
+
+// ── INIT ──
+loadGallery();
+</script>
+</body>
+</html>
